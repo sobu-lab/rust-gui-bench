@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bench Tauri</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: sans-serif; color: #111827; background: #fff; }
+    body { display: flex; flex-direction: column; padding: 24px; gap: 16px; }
+    h1 { margin: 0; font-size: 24px; font-weight: 400; }
+    button { width: 160px; padding: 8px 16px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; text-align: left; font-size: 16px; }
+    #rows { flex: 1; overflow-y: auto; }
+    .row { padding: 4px 0; border-bottom: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <h1>GPUI vs Tauri</h1>
+  <div id="count">Clicked 0 times</div>
+  <button id="increment">Click me</button>
+  <div id="rows"></div>
+  <script>
+    let count = 0;
+    document.getElementById('increment').addEventListener('click', () => {
+      count += 1;
+      document.getElementById('count').textContent = `Clicked ${count} times`;
+    });
+    const rows = document.getElementById('rows');
+    for (let i = 1; i <= 100; i++) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.textContent = `Row ${String(i).padStart(3, '0')} - same sample data`;
+      rows.appendChild(row);
+    }
+    requestAnimationFrame(() => {
+      window.__TAURI__.core.invoke('signal_ready');
+    });
+  </script>
+</body>
+</html>

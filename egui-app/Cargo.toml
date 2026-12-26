@@ -1,0 +1,17 @@
+[package]
+name = "bench-egui"
+version = "0.1.0"
+edition = "2021"
+authors = ["sobu-lab"]
+
+[dependencies]
+# Default features: wgpu renderer, winit with x11+wayland, accesskit,
+# clipboard, default fonts, links, system fonts. Normal desktop setup.
+eframe = "0.38.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

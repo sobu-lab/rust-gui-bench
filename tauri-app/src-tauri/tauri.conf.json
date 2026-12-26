@@ -1,0 +1,1 @@
+{"$schema":"https://schema.tauri.app/config/2","app":{"security":{"csp":null},"windows":[{"height":600,"title":"Bench Tauri","width":800}],"withGlobalTauri":true},"build":{"frontendDist":"../frontend"},"bundle":{"active":false},"identifier":"dev.sobu-lab.bench-tauri","productName":"BenchTauri","version":"0.1.0"}
