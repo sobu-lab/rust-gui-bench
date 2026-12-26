@@ -1,0 +1,89 @@
+name: Windows GUI benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Measured runs per app
+        required: true
+        default: "10"
+      warmups:
+        description: Warmup runs per app
+        required: true
+        default: "2"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: windows-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            gpui-app
+            tauri-app/src-tauri
+            egui-app
+            slint-app
+
+      - name: Show versions and environment
+        shell: pwsh
+        run: |
+          rustc --version --verbose
+          cargo --version
+          python --version
+          ./collect-environment.ps1
+
+      - name: Generate Tauri icon
+        shell: pwsh
+        run: python generate-icon.py
+
+      - name: Build GPUI
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path gpui-app/Cargo.toml
+
+      - name: Build Tauri
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path tauri-app/src-tauri/Cargo.toml
+
+      - name: Build egui
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path egui-app/Cargo.toml
+
+      - name: Build Slint
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path slint-app/Cargo.toml
+
+      - name: Measure all apps on the same Windows VM
+        shell: pwsh
+        run: |
+          python measure_windows.py `
+            --runs ${{ inputs.runs }} `
+            --warmups ${{ inputs.warmups }} `
+            --out results-windows.json `
+            --screenshot-dir screenshots `
+            GPUI=gpui-app/target/release/bench-gpui.exe `
+            Tauri=tauri-app/src-tauri/target/release/bench-tauri.exe `
+            egui=egui-app/target/release/bench-egui.exe `
+            Slint=slint-app/target/release/bench-slint.exe
+
+      - name: Upload results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-gui-bench-results
+          if-no-files-found: warn
+          path: |
+            results-windows.json
+            environment-windows.json
+            screenshots/*.png
