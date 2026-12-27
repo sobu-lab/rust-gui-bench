@@ -49,21 +49,22 @@ Linux と Windows クラウドで測った全データの比較。
 
 | 環境 | アプリ | exe | 起動中央値 | PSS | RSS | Working Set | Private Bytes | プロセス数 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Linux | GPUI | 13.22 MiB | 450.0ms | 145.6MB | 167.5MB | - | - | 1 |
-| Linux | Tauri | 3.11 MiB | 973.7ms | 186.7MB | 327.1MB | - | - | 3 |
-| Linux | egui (wgpu) | 10.35 MiB | 181.2ms | 106.8MB | 128.6MB | - | - | 1 |
-| Linux | egui (glow) | 7.53 MiB | 114.6ms | 100.2MB | 123.2MB | - | - | 1 |
-| Linux | egui (glow最小) | 5.54 MiB | 113.6ms | 99.1MB | 121.7MB | - | - | 1 |
-| Linux | Slint | 12.24 MiB | 308.8ms | 114.3MB | 136.4MB | - | - | 1 |
+| Linux | GPUI | 13.22 MiB | 450.0ms | 145.6MB | 167.5MB | - | - | **1** |
+| Linux | Tauri | **3.11 MiB** | 973.7ms | 186.7MB | 327.1MB | - | - | 3 |
+| Linux | egui (wgpu) | 10.35 MiB | 181.2ms | 106.8MB | 128.6MB | - | - | **1** |
+| Linux | egui (glow) | 7.53 MiB | 114.6ms | 100.2MB | 123.2MB | - | - | **1** |
+| Linux | egui (glow最小) | 5.54 MiB | **113.6ms** | **99.1MB** | **121.7MB** | - | - | **1** |
+| Linux | Slint | 12.24 MiB | 308.8ms | 114.3MB | 136.4MB | - | - | **1** |
 | Linux | Dioxus | 3.26 MiB | 382.9ms | 193.6MB | 344.6MB | - | - | 3 |
-| Linux | Iced | 7.38 MiB | 178.5ms | 102.8MB | 125.4MB | - | - | 1 |
-| Windowsクラウド | GPUI | 5.73 MiB | 70.7ms | - | - | 38.1MB | 21.1MB | 1 |
-| Windowsクラウド | Tauri | 2.57 MiB | 451.7ms | - | - | 287.9MB | 93.1MB | 7 |
-| Windowsクラウド | egui (wgpu) | 6.75 MiB | 161.4ms | - | - | 50.6MB | 274.9MB | 1 |
-| Windowsクラウド | Slint | 8.14 MiB | 21.6ms | - | - | 23.5MB | 5.5MB | 1 |
+| Linux | Iced | 7.38 MiB | 178.5ms | 102.8MB | 125.4MB | - | - | **1** |
+| Windowsクラウド | GPUI | 5.73 MiB | 70.7ms | - | - | 38.1MB | 21.1MB | **1** |
+| Windowsクラウド | Tauri | **2.57 MiB** | 451.7ms | - | - | 287.9MB | 93.1MB | 7 |
+| Windowsクラウド | egui (wgpu) | 6.75 MiB | 161.4ms | - | - | 50.6MB | 274.9MB | **1** |
+| Windowsクラウド | Slint | 8.14 MiB | **21.6ms** | - | - | **23.5MB** | **5.5MB** | **1** |
 | Windowsクラウド | Dioxus | 2.59 MiB | 454.9ms | - | - | 291.7MB | 94.0MB | 7 |
-| Windowsクラウド | Iced | 4.64 MiB | 214.3ms | - | - | 42.1MB | 31.8MB | 1 |
+| Windowsクラウド | Iced | 4.64 MiB | 214.3ms | - | - | 42.1MB | 31.8MB | **1** |
 
+太字は環境ごとに各項目で一番よい値（同値はすべて太字）。SlintのWindows起動値はソフトウェア描画のタイマー代替信号で同条件でない。
 メモリは環境で測り方が違うため、LinuxはPSS/RSS、WindowsはWorking Set/Private Bytesに分けている。
 環境間の単純比較はできない。
 
