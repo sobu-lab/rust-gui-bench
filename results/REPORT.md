@@ -1,17 +1,33 @@
 # Rust GUI フレームワーク比較 実験レポート
 
-## 比較したライブラリの概要とライセンス
+## 結論
 
-| ライブラリ | 概要 | 描画方式 | ライセンス | 会社利用の注意 |
-|---|---|---|---|---|
-| GPUI 0.3.0 | ZedエディタのUI基盤。GPU描画で複雑な画面に強い | 自前GPU描画（Windows: Direct3D / Linux: wgpu・Vulkan） | Apache-2.0 | 制限は緩い。Zedの開発ペースに依存 |
-| Tauri 2.13.1 | HTML/CSS/JSの画面 + Rustの裏側。デスクトップ/モバイル向け | OSのWebView（Windows: WebView2 / Linux: WebKitGTK） | MIT OR Apache-2.0 | 制限は緩い |
-| egui 0.38.1（eframe） | 即時モードGUI。コードが短く、道具系アプリ向き | wgpu または glow（OpenGL） | MIT OR Apache-2.0 | 制限は緩い |
-| Slint 1.19.1 | 専用DSLで画面を書く。組み込みにも強い | FemtoVG/OpenGL、ソフトウェア描画 | GPL-3.0-only OR Royalty-free OR 有償 | **要確認**。GPLを選ばない場合の条件を公式で確認すること |
-| Dioxus 0.7.10（desktop） | React風の画面をRustで書く。Web/デスクトップ/モバイル共通 | OSのWebView（Tauriと同じwry/tao基盤） | MIT OR Apache-2.0 | 制限は緩い |
-| Iced 0.14.0 | Elm方式（状態・メッセージ・更新を分ける）。型安全寄り | wgpu、tiny-skiaソフトウェア描画 | MIT | 制限は緩い。公式に実験的と明記 |
+- **無難さ・安定性なら Tauri。** 利用者が圧倒的に多く、版も2.xでAPI互換の約束がある。
+  exeは最小。ただし実行時は起動・メモリ・プロセス数とも最重クラス。
+- **軽い単体exeなら egui（glow構成）か Iced。** 単一プロセスで起動もメモリも軽い。
+  eguiは利用者も多く情報が見つかりやすい。どちらも0.x系でAPI変更の可能性はある。
+- **Windows起動の速さなら GPUI。** 単一プロセス組で最速・メモリも軽い。
+  ただし利用者は少なく、Zedの開発ペースに依存する。
+- **メモリ最小は Slint。** 版も1.xで安定側。ただしライセンスが選択制で、
+  会社利用は条件確認が先。exeは最大。
+- **Dioxus は Tauri の代替候補。** 画面もRustで書け、Linux起動はTauriより速い。
+  Windowsでは重さがTauriとほぼ同じ。
+- どれも実機・実GPU・日本語入力は未検証。採用前に実機確認が必要。
+
+## 比較したライブラリの概要・ライセンス・人気
+
+| ライブラリ | 概要（描画方式） | ライセンス | 人気・安定性（2026-12-27） |
+|---|---|---|---|
+| GPUI 0.3.0 | ZedエディタのUI基盤。自前GPU描画で複雑な画面に強い | Apache-2.0 | DL約119万。StarはZed本体の97,676で単体人気ではない。0.x系 |
+| Tauri 2.13.1 | HTML/CSS/JSの画面 + Rustの裏側。OSのWebViewで描画 | MIT OR Apache-2.0 | ★114,263 / DL約5,947万。2.xで安定側 |
+| egui 0.38.1（eframe） | 即時モードGUI。wgpuまたはglow（OpenGL）描画。道具系アプリ向き | MIT OR Apache-2.0 | ★33,073 / DL約3,915万。利用者は多いが0.x系 |
+| Slint 1.19.1 | 専用DSLで画面を書く。FemtoVG/OpenGL・ソフトウェア描画。組み込みにも強い | GPL-3.0-only OR Royalty-free OR 有償 | ★25,145 / DL約370万。1.xで安定側。**会社利用はライセンス条件の確認が必須** |
+| Dioxus 0.7.10（desktop） | React風の画面をRustで書く。OSのWebViewで描画（Tauriと同じ基盤） | MIT OR Apache-2.0 | ★40,275 / DL約470万。0.x系 |
+| Iced 0.14.0 | Elm方式（状態・メッセージ・更新を分ける）。wgpu描画 | MIT | ★32,391 / DL約411万。0.x系、公式に実験的と明記 |
 
 ライセンスは各クレートの表記による（2026-12-27確認）。依存クレート全体のライセンスは別途確認が必要。
+DLはcrates.io累計ダウンロード数。Starは人気の目安で、安定性そのものではない。
+詳細は下の「人気・利用度・安定性の目安」。
 
 ## 実験結果
 
