@@ -1,0 +1,42 @@
+{
+ "environment": "GitHub Actions windows-latest (Windows Server VM, virtual GPU), 2026-12-27, warmup 2 + 10 runs, run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52035770505",
+ "note": "Summary medians from workflow annotations; per-run artifact JSON not retrieved (sign-in required). Slint used software rendering with timer-based ready signal.",
+ "apps": {
+  "GPUI": {
+   "size_bytes": 6012928,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 55.4,
+   "working_set_mb_median": 38.7,
+   "private_bytes_mb_median": 21.7,
+   "process_count_median": 1
+  },
+  "Tauri": {
+   "size_bytes": 2696192,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 356.2,
+   "working_set_mb_median": 288.2,
+   "private_bytes_mb_median": 93.4,
+   "process_count_median": 7
+  },
+  "egui": {
+   "size_bytes": 7078400,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 126.8,
+   "working_set_mb_median": 50.9,
+   "private_bytes_mb_median": 275.2,
+   "process_count_median": 1
+  },
+  "Slint": {
+   "size_bytes": 8532992,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 21.2,
+   "working_set_mb_median": 23.5,
+   "private_bytes_mb_median": 5.5,
+   "process_count_median": 1
+  }
+ }
+}

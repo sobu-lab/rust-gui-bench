@@ -1,0 +1,11 @@
+environment,app,size_bytes,runs,startup_ms_median,pss_mb_median(linux),rss_or_working_set_mb_median,private_bytes_mb_median(windows),process_count_median
+linux,GPUI,13864552,10,450.0,145.6,167.5,,1.0
+linux,Tauri,3265176,10,973.7,186.7,327.1,,3.0
+linux,egui,10848352,10,181.2,106.8,128.6,,1.0
+linux,Slint,12833032,10,308.8,114.3,136.4,,1.0
+linux,egui-glow,7900392,10,114.6,100.2,123.2,,1.0
+linux,egui-glow-minimal,5805800,10,113.6,99.1,121.7,,1.0
+windows-cloud,GPUI,6012928,10,55.4,,38.7,21.7,1
+windows-cloud,Tauri,2696192,10,356.2,,288.2,93.4,7
+windows-cloud,egui,7078400,10,126.8,,50.9,275.2,1
+windows-cloud,Slint,8532992,10,21.2,,23.5,5.5,1
