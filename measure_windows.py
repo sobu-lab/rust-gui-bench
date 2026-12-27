@@ -11,8 +11,10 @@ import json
 import os
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
+import traceback
 from pathlib import Path
 
 
@@ -149,25 +151,36 @@ def one_run(binary: Path, timeout: float, settle: float, screenshot: Path | None
                     break
                 time.sleep(0.002)
             if ready_ms is None:
+                exit_code = proc.poll()
+                if exit_code is None:
+                    stop_process_tree(proc)
                 output = ""
                 try:
                     output = proc.communicate(timeout=1)[0] or ""
                 except Exception:
                     pass
                 raise RuntimeError(
-                    f"not ready within {timeout}s; exit={proc.poll()}; "
+                    f"not ready within {timeout}s; exit={exit_code}; "
                     f"output={output[-4000:]}"
                 )
             time.sleep(settle)
+            screenshot_error = None
             if screenshot is not None:
-                take_screenshot(screenshot)
+                try:
+                    take_screenshot(screenshot)
+                except Exception as exc:  # Screenshot failure must not lose the run.
+                    screenshot_error = repr(exc)
+                    print(f"screenshot failed for {screenshot}: {exc!r}", flush=True)
             rows = process_tree_memory(proc.pid)
+            if not rows:
+                raise RuntimeError(f"process tree was empty for pid={proc.pid}")
             return {
                 "startup_ms": ready_ms,
                 "working_set_mb": sum(r["working_set_bytes"] for r in rows) / 1024 / 1024,
                 "private_mb": sum(r["private_bytes"] for r in rows) / 1024 / 1024,
                 "process_count": len(rows),
                 "processes": rows,
+                "screenshot_error": screenshot_error,
             }
         finally:
             stop_process_tree(proc)
@@ -207,22 +220,64 @@ def main():
             "size_bytes": binary.stat().st_size,
             "warmups": [],
             "runs": [],
+            "errors": [],
+            "summary": None,
         }
         for name, binary in apps
     }
 
+    def save_results():
+        Path(args.out).write_text(
+            json.dumps(results, indent=2) + "\n", encoding="utf-8"
+        )
+
+    def annotation_escape(value):
+        return (
+            str(value)
+            .replace("%", "%25")
+            .replace("\r", "%0D")
+            .replace("\n", "%0A")
+        )
+
+    def attempt(name, binary, phase, index, screenshot):
+        print(f"start {phase} {index + 1} {name}", flush=True)
+        try:
+            result = one_run(binary, args.timeout, args.settle, screenshot)
+        except Exception as exc:
+            error = {
+                "phase": phase,
+                "index": index + 1,
+                "error": repr(exc),
+                "traceback": traceback.format_exc(),
+            }
+            results[name]["errors"].append(error)
+            save_results()
+            print(
+                f"::error title={annotation_escape(name + ' ' + phase)}::"
+                f"{annotation_escape(repr(exc))}",
+                flush=True,
+            )
+            print(error["traceback"], flush=True)
+            return None
+
+        results[name][phase].append(result)
+        save_results()
+        print(
+            f"{phase} {index + 1} {name}: "
+            f"startup={result['startup_ms']:.1f}ms "
+            f"working_set={result['working_set_mb']:.1f}MB "
+            f"private={result['private_mb']:.1f}MB "
+            f"processes={result['process_count']}",
+            flush=True,
+        )
+        return result
+
+    save_results()
+
     for name, binary in apps:
         print(f"== warmup {name}: {binary} ({binary.stat().st_size} bytes)", flush=True)
         for i in range(args.warmups):
-            result = one_run(binary, args.timeout, args.settle, None)
-            results[name]["warmups"].append(result)
-            print(
-                f"warmup {i + 1}: startup={result['startup_ms']:.1f}ms "
-                f"working_set={result['working_set_mb']:.1f}MB "
-                f"private={result['private_mb']:.1f}MB "
-                f"processes={result['process_count']}",
-                flush=True,
-            )
+            attempt(name, binary, "warmups", i, None)
 
     # Rotate the order each round so slow drift in the shared cloud VM does
     # not systematically disadvantage the app measured last.
@@ -232,29 +287,37 @@ def main():
             screenshot = None
             if round_index == 0:
                 screenshot = Path(args.screenshot_dir) / f"{name}.png"
-            result = one_run(binary, args.timeout, args.settle, screenshot)
-            results[name]["runs"].append(result)
-            print(
-                f"round {round_index + 1} {name}: "
-                f"startup={result['startup_ms']:.1f}ms "
-                f"working_set={result['working_set_mb']:.1f}MB "
-                f"private={result['private_mb']:.1f}MB "
-                f"processes={result['process_count']}",
-                flush=True,
-            )
+            attempt(name, binary, "runs", round_index, screenshot)
 
     for name, _ in apps:
         runs = results[name]["runs"]
-        results[name]["summary"] = {
-            "startup_ms": summarize([r["startup_ms"] for r in runs]),
-            "working_set_mb": summarize([r["working_set_mb"] for r in runs]),
-            "private_mb": summarize([r["private_mb"] for r in runs]),
-            "process_count": summarize([r["process_count"] for r in runs]),
-        }
+        if runs:
+            results[name]["summary"] = {
+                "startup_ms": summarize([r["startup_ms"] for r in runs]),
+                "working_set_mb": summarize([r["working_set_mb"] for r in runs]),
+                "private_mb": summarize([r["private_mb"] for r in runs]),
+                "process_count": summarize([r["process_count"] for r in runs]),
+            }
 
-    Path(args.out).write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v["summary"] for k, v in results.items()}, indent=2))
+    save_results()
+    print(
+        json.dumps(
+            {
+                name: {
+                    "summary": value["summary"],
+                    "successful_runs": len(value["runs"]),
+                    "errors": value["errors"],
+                }
+                for name, value in results.items()
+            },
+            indent=2,
+        )
+    )
 
+    if any(value["errors"] for value in results.values()):
+        print("measurement completed with errors; see results JSON", flush=True)
+        return 1
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
