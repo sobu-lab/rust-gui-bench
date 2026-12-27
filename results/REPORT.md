@@ -63,6 +63,38 @@ Linux と Windows クラウドで測った全データの比較。
   単一プロセスでは egui glow 最小構成（Linux 5.54MiB）が一番小さい。
 - 依存数（Cargo.lock、ルート除く）: Tauri 377 / egui 421 / Slint 542 / GPUI 642。
 
+## 各フレームワークの特徴（今回の結果から）
+
+### GPUI
+- 良い点: Windowsで単一プロセス組の起動最速（70.7ms）・メモリも軽い（Working Set 38.1MB）。複雑な画面をGPUで描く設計で、Zedのような大きいアプリの実績がある。ライセンスはApache-2.0で緩い。
+- 悪い点: Linuxでは起動450ms・PSS 145.6MBと重めで、exeも大きめ（Linux 13.22MiB）。依存が642と最多。Zedの開発ペースに依存する。
+
+### Tauri
+- 良い点: exeが両環境とも最小（約2.6〜3.1MiB）。HTML/CSS/JSの資産と知識がそのまま使える。ライセンスはMIT OR Apache-2.0。
+- 悪い点: 起動は最遅側（Linux 973.7ms / Windows 451.7ms）、メモリ最大（Windows Working Set 287.9MB）、7プロセス。exeが小さいのはWebViewをOSから借りるためで、実行時は重い。
+
+### egui
+- 良い点: Linux起動最速級（glow構成114.6ms、最小構成でexe 5.54MiB）。単一プロセス、コードが短く道具系アプリ向き。ライセンスはMIT OR Apache-2.0。
+- 悪い点: WindowsのPrivate Bytesが274.9MBと突出（確保済みメモリ込みと見られる）。即時モードのため、大きい画面の設計は工夫が要る。
+
+### Slint
+- 良い点: メモリが両環境とも最小級（Windows Working Set 23.5MB / Private 5.5MB）。専用DSLで画面を書き、組み込みにも強い。
+- 悪い点: exeが最大（8.14〜12.24MiB）。ライセンスがGPL-3.0-only OR Royalty-free OR 有償の選択制で、会社利用は条件確認が必須。Windows起動値はソフトウェア描画のタイマー代替信号で同条件でない。
+
+### Dioxus
+- 良い点: exeはTauri並みに小さい（2.59〜3.26MiB）。画面もRustで書け、Web/デスクトップ/モバイル共通。Linux起動382.9msはTauriの約4割。ライセンスはMIT OR Apache-2.0。
+- 悪い点: Windowsでは起動454.9ms・Working Set 291.7MB・7プロセスと、Tauriとほぼ同じ重さ。WebView依存はTauriと同じ。
+
+### Iced
+- 良い点: バランスが良い。exe小さめ（Windows 4.64MiB）、単一プロセス、メモリも中くらい（Working Set 42.1MB）。Elm方式で状態管理が整理しやすい。ライセンスはMIT。
+- 悪い点: 起動は中位（Linux 178.5ms / Windows 214.3ms）で最速ではない。公式に実験的と明記され、API変更の可能性がある。
+
+### まとめ
+- 軽さ重視の単体exe: egui（glow）かIced。Windows起動まで見るならGPUIも候補。
+- Webの知識・資産を活かす: TauriかDioxus。ただし実行時の重さは覚悟する。
+- メモリ最小: Slint。ただしライセンス確認が先。
+- どれも実機・実GPU・日本語入力は未検証。採用前に実機確認が必要。
+
 ## 留保
 
 - どちらも実機・実GPUではない。実機 Windows の絶対値、入力遅延、スクロール性能、日本語入力は未検証。
