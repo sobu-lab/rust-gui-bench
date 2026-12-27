@@ -38,6 +38,7 @@ jobs:
             dioxus-app
             iced-app
             win32-app
+            winsafe-app
 
       - name: Show versions and environment
         shell: pwsh
@@ -79,6 +80,10 @@ jobs:
         shell: pwsh
         run: cargo build --release --locked --manifest-path win32-app/Cargo.toml
 
+      - name: Build Winsafe
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path winsafe-app/Cargo.toml
+
       - name: Measure all apps on the same Windows VM
         shell: pwsh
         run: |
@@ -93,7 +98,8 @@ jobs:
             Slint=slint-app/target/release/bench-slint.exe `
             Dioxus=dioxus-app/target/release/bench-dioxus.exe `
             Iced=iced-app/target/release/bench-iced.exe `
-            Win32=win32-app/target/release/bench-win32.exe
+            Win32=win32-app/target/release/bench-win32.exe `
+            Winsafe=winsafe-app/target/release/bench-winsafe.exe
 
       - name: Upload results and screenshots
         if: always()
