@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the simple PNG icon Tauri needs at build time.
+"""Generate the simple PNG and ICO icons Tauri needs at build time.
 
 Keeping this as a script lets the repository snapshot contain only UTF-8
-text files; the binary PNG is created inside the cloud runner.
+text files; the binary icons are created inside the cloud runner. Windows
+also needs icon.ico for the executable resource, so the same PNG is embedded
+in a one-image ICO file.
 """
 
 import struct
@@ -33,10 +35,32 @@ def main():
     png += chunk(b"IDAT", zlib.compress(bytes(raw), level=9))
     png += chunk(b"IEND", b"")
 
-    out = Path("tauri-app/src-tauri/icons/icon.png")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(png)
-    print(f"wrote {out} ({len(png)} bytes)")
+    icons = Path("tauri-app/src-tauri/icons")
+    icons.mkdir(parents=True, exist_ok=True)
+
+    png_out = icons / "icon.png"
+    png_out.write_bytes(png)
+    print(f"wrote {png_out} ({len(png)} bytes)")
+
+    # ICO with one PNG-compressed image:
+    # ICONDIR (6 bytes) + ICONDIRENTRY (16 bytes) + PNG data.
+    ico = struct.pack("<HHH", 0, 1, 1)
+    ico += struct.pack(
+        "<BBBBHHII",
+        width,
+        height,
+        0,  # palette colors
+        0,  # reserved
+        1,  # color planes
+        32,  # bits per pixel
+        len(png),
+        6 + 16,  # offset of PNG data
+    )
+    ico += png
+
+    ico_out = icons / "icon.ico"
+    ico_out.write_bytes(ico)
+    print(f"wrote {ico_out} ({len(ico)} bytes)")
 
 
 if __name__ == "__main__":
