@@ -1,46 +1,61 @@
-# Rust GUI Windows cloud benchmark
+# Rust GUI フレームワーク比較ベンチマーク
 
-GPUI / Tauri / egui / Slint の同じ小さい画面を、GitHub Actions の
-Windows 仮想マシンでビルドして測るためのキットです。
+同じ小さい画面を複数の Rust GUI フレームワークで作り、Linux と
+Windows クラウドで exe容量・起動時間・メモリ・プロセス数を測って比較する実験です。
 
-- 800x600 のウィンドウ
-- 見出し
-- クリックカウンター
-- 100行のスクロールリスト
-- `BENCH_READY_FILE` で最初の表示完了を通知
+**結果はまずこちら:** [results/REPORT.md](results/REPORT.md)
+（冒頭にライブラリの概要とライセンス、その下に実験結果の統合表）
 
-## 使い方
+## 比較対象
 
-1. GitHub に新しいリポジトリを作ります。公開リポジトリなら、標準の
-   GitHub-hosted runner は無料です。
-2. このフォルダの中身をリポジトリの直下へ置きます。
-   `.github/workflows/windows-gui-bench.yml` が直下から見える形にします。
-3. GitHub の **Actions** タブで **Windows GUI benchmark** を選び、
-   **Run workflow** を押します。
-4. 終わったら実行結果の **Artifacts** から
-   `windows-gui-bench-results` をダウンロードします。
+| アプリ | フォルダ | 描画方式 |
+|---|---|---|
+| GPUI | `gpui-app/` | 自前GPU描画 |
+| Tauri | `tauri-app/` | OSのWebView |
+| egui | `egui-app/` | wgpu（Linuxではglow構成も測定） |
+| Slint | `slint-app/` | FemtoVG/OpenGL、ソフトウェア描画 |
+| Dioxus | `dioxus-app/` | OSのWebView |
+| Iced | `iced-app/` | wgpu、tiny-skia |
 
-成果物には次が入ります。
+画面は全アプリ共通: 800×600ウィンドウ、見出し、クリックカウンター、
+100行スクロールリスト。`BENCH_READY_FILE` 環境変数のパスへ、
+最初の表示ができたらファイルを作って知らせます。
 
-- `results-windows.json`: exe容量、起動時間、メモリ、プロセス数、内訳
-- `environment-windows.json`: Windows、CPU、GPU、WebView2 の版
-- `screenshots/*.png`: 各アプリの最初の測定時の画面
+共通のビルド設定: release、`opt-level = "z"`、LTO、`codegen-units = 1`、
+`panic = "abort"`、`strip = true`。
+
+## ドキュメントとデータ
+
+- [results/REPORT.md](results/REPORT.md) — 統合レポート。
+  ライブラリ概要・ライセンス、統合比較表、環境、読み取り、留保
+- [results/results-linux.json](results/results-linux.json) — Linux個別測定の生データ
+- [results/results-windows.json](results/results-windows.json) — Windows中央値サマリー
+- [results/summary.csv](results/summary.csv) — 表計算で並べ替えできる一覧
 
 ## 測定方法
 
-- 各アプリをウォームアップ2回、測定10回起動します。
-- 測定順はラウンドごとに回し、クラウド側の遅さの偏りを減らします。
+- 各アプリ、ウォームアップ2回 + 測定10回。中央値で比較します。
 - 起動時間はプロセス開始から `BENCH_READY_FILE` が作られるまでです。
+  ready信号の位置はアプリごとに少し違うため、レポートの留保も見てください。
 - メモリは表示後0.5秒待ってから、子プロセスを含むプロセスツリー全体を測ります。
-- `working_set_mb` は共有ページを重複して数えることがあります。
-  `private_mb` も併記するので、両方を見てください。
+  LinuxはPSS/RSS、WindowsはWorking Set/Private Bytesで、環境間の単純比較はできません。
+- Windows測定は測定順をラウンドごとに回し、クラウド側の遅さの偏りを減らします。
 
-## 注意
+## Windows測定の実行
 
-GitHub Actions の Windows は Windows Server 系の仮想マシンで、GPUも実機の
-内蔵GPUやグラフィックカードとは違います。したがって、これは
-「Windowsでビルドできるか」「WebView2やDirect3D/OpenGL経路で相対的にどうか」
-を見るための測定です。実機の絶対値そのものではありません。
+GitHub の **Actions** タブで **Windows GUI benchmark** を選び、
+**Run workflow** を押します（runs=10、warmups=2 が既定）。
+終わったら実行ページの Annotations にアプリ別サマリーが出て、
+Artifacts の `windows-gui-bench-results` に
+`results-windows.json`、`environment-windows.json`、`screenshots/*.png` が入ります。
 
-それでも、手元の実機へ余計なものを入れず、毎回きれいなWindows環境で
-同じ手順を繰り返せる点が利点です。
+注意: GitHub Actions の Windows は Windows Server 系の仮想マシンで、
+GPUも実機とは違います。実機の絶対値ではなく、相対比較のための測定です。
+
+## Linux測定の実行
+
+各アプリを `cargo build --release` でビルドし、Xvfb 上で
+測定スクリプトから起動します。Dioxus/Tauri（WebView系）には
+GTK3 と WebKitGTK の開発ライブラリが必要です。
+
+作成: sobu-lab
