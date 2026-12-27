@@ -35,10 +35,12 @@ Linux と Windows クラウドで測った全データの比較。
 | Linux | Slint | 12.24 MiB | 308.8ms | PSS 114.3MB / RSS 136.4MB | 1 |
 | Linux | Dioxus | 3.26 MiB | 382.9ms | PSS 193.6MB / RSS 344.6MB | 3 |
 | Linux | Iced | 7.38 MiB | 178.5ms | PSS 102.8MB / RSS 125.4MB | 1 |
-| Windowsクラウド | GPUI | 5.73 MiB | 55.4ms | Working Set 38.7MB / Private 21.7MB | 1 |
-| Windowsクラウド | Tauri | 2.57 MiB | 356.2ms | Working Set 288.2MB / Private 93.4MB | 7 |
-| Windowsクラウド | egui (wgpu) | 6.75 MiB | 126.8ms | Working Set 50.9MB / Private 275.2MB | 1 |
-| Windowsクラウド | Slint | 8.14 MiB | 21.2ms | Working Set 23.5MB / Private 5.5MB | 1 |
+| Windowsクラウド | GPUI | 5.73 MiB | 70.7ms | Working Set 38.1MB / Private 21.1MB | 1 |
+| Windowsクラウド | Tauri | 2.57 MiB | 451.7ms | Working Set 287.9MB / Private 93.1MB | 7 |
+| Windowsクラウド | egui (wgpu) | 6.75 MiB | 161.4ms | Working Set 50.6MB / Private 274.9MB | 1 |
+| Windowsクラウド | Slint | 8.14 MiB | 21.6ms | Working Set 23.5MB / Private 5.5MB | 1 |
+| Windowsクラウド | Dioxus | 2.59 MiB | 454.9ms | Working Set 291.7MB / Private 94.0MB | 7 |
+| Windowsクラウド | Iced | 4.64 MiB | 214.3ms | Working Set 42.1MB / Private 31.8MB | 1 |
 
 ## 環境
 
@@ -46,14 +48,15 @@ Linux と Windows クラウドで測った全データの比較。
   Tauri は WebKitGTK、GPUI/egui は wgpu、egui glow は OpenGL、Slint は FemtoVG/OpenGL。
 - Windowsクラウド（2026-12-27）: GitHub Actions `windows-latest`（Windows Server 仮想マシン・仮想GPU）。
   Tauri は WebView2、GPUI は Direct3D 経路、egui は wgpu、Slint はソフトウェア描画。
-  実行: https://github.com/sobu-lab/rust-gui-bench/actions/runs/52035770505
+  実行: https://github.com/sobu-lab/rust-gui-bench/actions/runs/52044791886（6アプリ版）
 
 ## 読み取り
 
 - 起動: Linux は egui glow が最速、次いで Iced、egui wgpu、Slint、Dioxus、GPUI、Tauri。
   Dioxus は Tauri と同じ WebView 基盤だが、起動は Tauri の約4割、exe はほぼ同じ大きさだった。
   Iced は egui wgpu とほぼ同じ起動・メモリで、exe は小さい。
-  Windows では全アプリ速くなり、GPUI が egui より前に出た。Tauri は両環境とも最遅。
+  Windows では GPUI が egui より前に出た。Tauri と Dioxus は起動約450msで並んで最遅側
+  （Linux では Dioxus が Tauri より速かったが、Windows ではほぼ同じ）。
 - メモリ: Linux は egui 系が最小、Tauri 最大。Windows でも Tauri（WebView2 の6プロセス込み）が突出して大きい。
   ただし Linux の PSS と Windows の Working Set は測り方が違うので、環境間の単純比較はできない。
 - exe: 両環境とも Tauri が最小。WebView を OS から借りるためで、実行時の部品全体が小さいわけではない。

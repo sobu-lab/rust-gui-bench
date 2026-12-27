@@ -1,41 +1,59 @@
 {
- "environment": "GitHub Actions windows-latest (Windows Server VM, virtual GPU), 2026-12-27, warmup 2 + 10 runs, run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52035770505",
+ "environment": "GitHub Actions windows-latest (Windows Server VM, virtual GPU), 2026-12-27, warmup 2 + 10 runs, run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52044791886 (6 apps; earlier 4-app run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52035770505)",
  "note": "Summary medians from workflow annotations; per-run artifact JSON not retrieved (sign-in required). Slint used software rendering with timer-based ready signal.",
  "apps": {
   "GPUI": {
    "size_bytes": 6012928,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 55.4,
-   "working_set_mb_median": 38.7,
-   "private_bytes_mb_median": 21.7,
+   "startup_ms_median": 70.7,
+   "working_set_mb_median": 38.1,
+   "private_bytes_mb_median": 21.1,
    "process_count_median": 1
   },
   "Tauri": {
    "size_bytes": 2696192,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 356.2,
-   "working_set_mb_median": 288.2,
-   "private_bytes_mb_median": 93.4,
+   "startup_ms_median": 451.7,
+   "working_set_mb_median": 287.9,
+   "private_bytes_mb_median": 93.1,
    "process_count_median": 7
   },
   "egui": {
    "size_bytes": 7078400,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 126.8,
-   "working_set_mb_median": 50.9,
-   "private_bytes_mb_median": 275.2,
+   "startup_ms_median": 161.4,
+   "working_set_mb_median": 50.6,
+   "private_bytes_mb_median": 274.9,
    "process_count_median": 1
   },
   "Slint": {
    "size_bytes": 8532992,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 21.2,
+   "startup_ms_median": 21.6,
    "working_set_mb_median": 23.5,
    "private_bytes_mb_median": 5.5,
+   "process_count_median": 1
+  },
+  "Dioxus": {
+   "size_bytes": 2719744,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 454.9,
+   "working_set_mb_median": 291.7,
+   "private_bytes_mb_median": 94.0,
+   "process_count_median": 7
+  },
+  "Iced": {
+   "size_bytes": 4863488,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 214.3,
+   "working_set_mb_median": 42.1,
+   "private_bytes_mb_median": 31.8,
    "process_count_median": 1
   }
  }

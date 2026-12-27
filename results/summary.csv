@@ -7,7 +7,9 @@ linux,egui-glow,7900392,10,114.6,100.2,123.2,,1.0
 linux,egui-glow-minimal,5805800,10,113.6,99.1,121.7,,1.0
 linux,Dioxus,3414784,10,382.9,193.6,344.6,,3.0
 linux,Iced,7743472,10,178.5,102.8,125.4,,1.0
-windows-cloud,GPUI,6012928,10,55.4,,38.7,21.7,1
-windows-cloud,Tauri,2696192,10,356.2,,288.2,93.4,7
-windows-cloud,egui,7078400,10,126.8,,50.9,275.2,1
-windows-cloud,Slint,8532992,10,21.2,,23.5,5.5,1
+windows-cloud,GPUI,6012928,10,70.7,,38.1,21.1,1
+windows-cloud,Tauri,2696192,10,451.7,,287.9,93.1,7
+windows-cloud,egui,7078400,10,161.4,,50.6,274.9,1
+windows-cloud,Slint,8532992,10,21.6,,23.5,5.5,1
+windows-cloud,Dioxus,2719744,10,454.9,,291.7,94.0,7
+windows-cloud,Iced,4863488,10,214.3,,42.1,31.8,1
