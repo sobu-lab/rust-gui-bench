@@ -35,6 +35,8 @@ jobs:
             tauri-app/src-tauri
             egui-app
             slint-app
+            dioxus-app
+            iced-app
 
       - name: Show versions and environment
         shell: pwsh
@@ -64,6 +66,14 @@ jobs:
         shell: pwsh
         run: cargo build --release --locked --manifest-path slint-app/Cargo.toml
 
+      - name: Build Dioxus
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path dioxus-app/Cargo.toml
+
+      - name: Build Iced
+        shell: pwsh
+        run: cargo build --release --locked --manifest-path iced-app/Cargo.toml
+
       - name: Measure all apps on the same Windows VM
         shell: pwsh
         run: |
@@ -75,7 +85,9 @@ jobs:
             GPUI=gpui-app/target/release/bench-gpui.exe `
             Tauri=tauri-app/src-tauri/target/release/bench-tauri.exe `
             egui=egui-app/target/release/bench-egui.exe `
-            Slint=slint-app/target/release/bench-slint.exe
+            Slint=slint-app/target/release/bench-slint.exe `
+            Dioxus=dioxus-app/target/release/bench-dioxus.exe `
+            Iced=iced-app/target/release/bench-iced.exe
 
       - name: Upload results and screenshots
         if: always()
