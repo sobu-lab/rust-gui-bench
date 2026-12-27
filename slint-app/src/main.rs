@@ -61,13 +61,17 @@ fn main() -> Result<(), slint::PlatformError> {
     app.set_rows(ModelRc::from(Rc::new(VecModel::from(rows))));
 
     // After the first frame is rendered: closest to the other apps' ready point.
-    app.window()
-        .set_rendering_notifier(|state, _graphics_api| {
-            if matches!(state, RenderingState::AfterRendering) {
-                signal_ready();
-            }
-        })
-        .map_err(|e| slint::PlatformError::from(e.to_string()))?;
+    // The software renderer (used when OpenGL is unavailable, e.g. on a
+    // Windows Server VM) does not support rendering notifiers, so fall back
+    // to a zero-delay timer that fires once the event loop starts.
+    let notifier = app.window().set_rendering_notifier(|state, _graphics_api| {
+        if matches!(state, RenderingState::AfterRendering) {
+            signal_ready();
+        }
+    });
+    if notifier.is_err() {
+        slint::Timer::single_shot(std::time::Duration::ZERO, signal_ready);
+    }
 
     app.run()
 }

@@ -250,13 +250,20 @@ def main():
                 "error": repr(exc),
                 "traceback": traceback.format_exc(),
             }
+            first_of_phase = not any(
+                e["phase"] == phase for e in results[name]["errors"]
+            )
             results[name]["errors"].append(error)
             save_results()
-            print(
-                f"::error title={annotation_escape(name + ' ' + phase)}::"
-                f"{annotation_escape(repr(exc))}",
-                flush=True,
-            )
+            # Annotate only the first error per app/phase: GitHub shows at
+            # most 10 annotations per step, and repeats would push the
+            # summary notices out.
+            if first_of_phase:
+                print(
+                    f"::error title={annotation_escape(name + ' ' + phase)}::"
+                    f"{annotation_escape(repr(exc))}",
+                    flush=True,
+                )
             print(error["traceback"], flush=True)
             return None
 
@@ -300,6 +307,29 @@ def main():
             }
 
     save_results()
+    # One summary notice per app, visible in Annotations without sign-in,
+    # so the medians can be read even when the artifact cannot be fetched.
+    for name, value in results.items():
+        summary = value["summary"]
+        if summary:
+            text = (
+                f"size={value['size_bytes']}B "
+                f"runs={len(value['runs'])} errors={len(value['errors'])} "
+                f"startup_median={summary['startup_ms']['median']:.1f}ms "
+                f"working_set_median={summary['working_set_mb']['median']:.1f}MB "
+                f"private_median={summary['private_mb']['median']:.1f}MB "
+                f"processes_median={summary['process_count']['median']:.0f}"
+            )
+        else:
+            text = (
+                f"size={value['size_bytes']}B runs=0 "
+                f"errors={len(value['errors'])}"
+            )
+        print(
+            f"::notice title={annotation_escape(name + ' summary')}::"
+            f"{annotation_escape(text)}",
+            flush=True,
+        )
     print(
         json.dumps(
             {
