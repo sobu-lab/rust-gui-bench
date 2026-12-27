@@ -1,7 +1,22 @@
-# Rust GUI 4者 実験データ統合レポート
+# Rust GUI フレームワーク比較 実験レポート
 
-同じ小さい画面（800×600、見出し、クリックカウンター、100行スクロールリスト）を
-GPUI / Tauri / egui / Slint で作り、Linux と Windows クラウドで測った全データの比較。
+## 比較したライブラリの概要とライセンス
+
+| ライブラリ | 概要 | 描画方式 | ライセンス | 会社利用の注意 |
+|---|---|---|---|---|
+| GPUI 0.3.0 | ZedエディタのUI基盤。GPU描画で複雑な画面に強い | 自前GPU描画（Windows: Direct3D / Linux: wgpu・Vulkan） | Apache-2.0 | 制限は緩い。Zedの開発ペースに依存 |
+| Tauri 2.13.1 | HTML/CSS/JSの画面 + Rustの裏側。デスクトップ/モバイル向け | OSのWebView（Windows: WebView2 / Linux: WebKitGTK） | MIT OR Apache-2.0 | 制限は緩い |
+| egui 0.38.1（eframe） | 即時モードGUI。コードが短く、道具系アプリ向き | wgpu または glow（OpenGL） | MIT OR Apache-2.0 | 制限は緩い |
+| Slint 1.19.1 | 専用DSLで画面を書く。組み込みにも強い | FemtoVG/OpenGL、ソフトウェア描画 | GPL-3.0-only OR Royalty-free OR 有償 | **要確認**。GPLを選ばない場合の条件を公式で確認すること |
+| Dioxus 0.7.10（desktop） | React風の画面をRustで書く。Web/デスクトップ/モバイル共通 | OSのWebView（Tauriと同じwry/tao基盤） | MIT OR Apache-2.0 | 制限は緩い |
+| Iced 0.14.0 | Elm方式（状態・メッセージ・更新を分ける）。型安全寄り | wgpu、tiny-skiaソフトウェア描画 | MIT | 制限は緩い。公式に実験的と明記 |
+
+ライセンスは各クレートの表記による（2026-12-27確認）。依存クレート全体のライセンスは別途確認が必要。
+
+## 実験結果
+
+同じ小さい画面（800×600、見出し、クリックカウンター、100行スクロールリスト）を各フレームワークで作り、
+Linux と Windows クラウドで測った全データの比較。
 生データは同フォルダの `results-linux.json` / `results-windows.json` / `summary.csv`。
 
 共通条件: release ビルド、`opt-level = "z"`、LTO、`codegen-units = 1`、`panic = "abort"`、`strip = true`。
@@ -18,6 +33,8 @@ GPUI / Tauri / egui / Slint で作り、Linux と Windows クラウドで測っ�
 | Linux | egui (glow) | 7.53 MiB | 114.6ms | PSS 100.2MB / RSS 123.2MB | 1 |
 | Linux | egui (glow最小) | 5.54 MiB | 113.6ms | PSS 99.1MB / RSS 121.7MB | 1 |
 | Linux | Slint | 12.24 MiB | 308.8ms | PSS 114.3MB / RSS 136.4MB | 1 |
+| Linux | Dioxus | 3.26 MiB | 382.9ms | PSS 193.6MB / RSS 344.6MB | 3 |
+| Linux | Iced | 7.38 MiB | 178.5ms | PSS 102.8MB / RSS 125.4MB | 1 |
 | Windowsクラウド | GPUI | 5.73 MiB | 55.4ms | Working Set 38.7MB / Private 21.7MB | 1 |
 | Windowsクラウド | Tauri | 2.57 MiB | 356.2ms | Working Set 288.2MB / Private 93.4MB | 7 |
 | Windowsクラウド | egui (wgpu) | 6.75 MiB | 126.8ms | Working Set 50.9MB / Private 275.2MB | 1 |
@@ -33,7 +50,9 @@ GPUI / Tauri / egui / Slint で作り、Linux と Windows クラウドで測っ�
 
 ## 読み取り
 
-- 起動: Linux は egui glow が最速、次いで egui wgpu、Slint、GPUI、Tauri。
+- 起動: Linux は egui glow が最速、次いで Iced、egui wgpu、Slint、Dioxus、GPUI、Tauri。
+  Dioxus は Tauri と同じ WebView 基盤だが、起動は Tauri の約4割、exe はほぼ同じ大きさだった。
+  Iced は egui wgpu とほぼ同じ起動・メモリで、exe は小さい。
   Windows では全アプリ速くなり、GPUI が egui より前に出た。Tauri は両環境とも最遅。
 - メモリ: Linux は egui 系が最小、Tauri 最大。Windows でも Tauri（WebView2 の6プロセス込み）が突出して大きい。
   ただし Linux の PSS と Windows の Working Set は測り方が違うので、環境間の単純比較はできない。

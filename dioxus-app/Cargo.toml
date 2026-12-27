@@ -1,0 +1,15 @@
+[package]
+name = "bench-dioxus"
+version = "0.1.0"
+edition = "2021"
+authors = ["sobu-lab"]
+
+[dependencies]
+dioxus = { version = "0.7", features = ["desktop"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

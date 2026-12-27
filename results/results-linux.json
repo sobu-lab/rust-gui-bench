@@ -1,5 +1,5 @@
 {
- "environment": "Linux (Ubuntu 24.04, Xvfb, software rendering), 2026-12-26, warmup 2 + 10 runs",
+ "environment": "Linux (Ubuntu 24.04, Xvfb, software rendering), 2026-12-26/27, warmup 2 + 10 runs",
  "apps": {
   "GPUI": {
    "size_bytes": 13864552,
@@ -387,6 +387,136 @@
      "startup_ms": 109.58601599998019,
      "rss_mb": 122.69921875,
      "pss_mb": 100.359375,
+     "process_count": 1
+    }
+   ]
+  },
+  "Dioxus": {
+   "size_bytes": 3414784,
+   "runs": [
+    {
+     "startup_ms": 387.39808999980596,
+     "rss_mb": 344.796875,
+     "pss_mb": 195.962890625,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 393.6597990000337,
+     "rss_mb": 343.9453125,
+     "pss_mb": 193.5888671875,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 372.7224470001147,
+     "rss_mb": 346.02734375,
+     "pss_mb": 193.677734375,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 356.7405719998078,
+     "rss_mb": 345.6796875,
+     "pss_mb": 193.9501953125,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 376.2224070001139,
+     "rss_mb": 344.90625,
+     "pss_mb": 193.107421875,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 419.14857100005065,
+     "rss_mb": 344.44921875,
+     "pss_mb": 192.951171875,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 392.0565700000225,
+     "rss_mb": 343.94140625,
+     "pss_mb": 194.689453125,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 355.1282790001551,
+     "rss_mb": 342.66796875,
+     "pss_mb": 192.9990234375,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 401.541232999989,
+     "rss_mb": 340.8046875,
+     "pss_mb": 195.76171875,
+     "process_count": 3
+    },
+    {
+     "startup_ms": 378.380800000059,
+     "rss_mb": 344.94140625,
+     "pss_mb": 193.1708984375,
+     "process_count": 3
+    }
+   ]
+  },
+  "Iced": {
+   "size_bytes": 7743472,
+   "runs": [
+    {
+     "startup_ms": 184.54643200016108,
+     "rss_mb": 129.0546875,
+     "pss_mb": 106.357421875,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 189.0833489999295,
+     "rss_mb": 125.171875,
+     "pss_mb": 102.5048828125,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 175.69678399991062,
+     "rss_mb": 125.61328125,
+     "pss_mb": 102.8701171875,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 206.4483530000416,
+     "rss_mb": 125.296875,
+     "pss_mb": 102.6103515625,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 163.74400199993033,
+     "rss_mb": 125.19140625,
+     "pss_mb": 102.451171875,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 155.33652900012385,
+     "rss_mb": 125.44140625,
+     "pss_mb": 103.255859375,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 175.72047900011967,
+     "rss_mb": 125.41796875,
+     "pss_mb": 102.7568359375,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 181.33207100004256,
+     "rss_mb": 125.453125,
+     "pss_mb": 102.71875,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 159.23453599998538,
+     "rss_mb": 125.3984375,
+     "pss_mb": 103.216796875,
+     "process_count": 1
+    },
+    {
+     "startup_ms": 195.20944400005646,
+     "rss_mb": 125.5078125,
+     "pss_mb": 103.302734375,
      "process_count": 1
     }
    ]
