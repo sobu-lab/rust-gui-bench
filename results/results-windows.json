@@ -1,39 +1,39 @@
 {
- "environment": "GitHub Actions windows-latest (Windows Server VM, virtual GPU), 2026-12-27, warmup 2 + 10 runs, run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52044791886 (6 apps; earlier 4-app run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52035770505)",
+ "environment": "GitHub Actions windows-latest (Windows Server VM, virtual GPU), 2026-12-27, warmup 2 + 10 runs, run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52057786662 (7 apps; earlier 6-app run https://github.com/sobu-lab/rust-gui-bench/actions/runs/52044791886)",
  "note": "Summary medians from workflow annotations; per-run artifact JSON not retrieved (sign-in required). Slint used software rendering with timer-based ready signal.",
  "apps": {
   "GPUI": {
    "size_bytes": 6012928,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 70.7,
-   "working_set_mb_median": 38.1,
-   "private_bytes_mb_median": 21.1,
+   "startup_ms_median": 83.6,
+   "working_set_mb_median": 37.8,
+   "private_bytes_mb_median": 20.9,
    "process_count_median": 1
   },
   "Tauri": {
    "size_bytes": 2696192,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 451.7,
-   "working_set_mb_median": 287.9,
-   "private_bytes_mb_median": 93.1,
+   "startup_ms_median": 551.2,
+   "working_set_mb_median": 287.7,
+   "private_bytes_mb_median": 93.5,
    "process_count_median": 7
   },
   "egui": {
    "size_bytes": 7078400,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 161.4,
-   "working_set_mb_median": 50.6,
-   "private_bytes_mb_median": 274.9,
+   "startup_ms_median": 195.6,
+   "working_set_mb_median": 51.0,
+   "private_bytes_mb_median": 275.3,
    "process_count_median": 1
   },
   "Slint": {
    "size_bytes": 8532992,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 21.6,
+   "startup_ms_median": 26.3,
    "working_set_mb_median": 23.5,
    "private_bytes_mb_median": 5.5,
    "process_count_median": 1
@@ -42,18 +42,27 @@
    "size_bytes": 2719744,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 454.9,
-   "working_set_mb_median": 291.7,
-   "private_bytes_mb_median": 94.0,
+   "startup_ms_median": 540.6,
+   "working_set_mb_median": 292.1,
+   "private_bytes_mb_median": 93.6,
    "process_count_median": 7
   },
   "Iced": {
    "size_bytes": 4863488,
    "runs_ok": 10,
    "errors": 0,
-   "startup_ms_median": 214.3,
+   "startup_ms_median": 253.1,
    "working_set_mb_median": 42.1,
-   "private_bytes_mb_median": 31.8,
+   "private_bytes_mb_median": 31.7,
+   "process_count_median": 1
+  },
+  "Win32": {
+   "size_bytes": 113152,
+   "runs_ok": 10,
+   "errors": 0,
+   "startup_ms_median": 62.5,
+   "working_set_mb_median": 13.9,
+   "private_bytes_mb_median": 1.8,
    "process_count_median": 1
   }
  }

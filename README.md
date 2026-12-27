@@ -16,6 +16,7 @@ Windows クラウドで exe容量・起動時間・メモリ・プロセス数�
 | Slint | `slint-app/` | FemtoVG/OpenGL、ソフトウェア描画 |
 | Dioxus | `dioxus-app/` | OSのWebView |
 | Iced | `iced-app/` | wgpu、tiny-skia |
+| Win32 | `win32-app/` | OS標準部品（windowsクレート、Windows専用） |
 
 画面は全アプリ共通: 800×600ウィンドウ、見出し、クリックカウンター、
 100行スクロールリスト。`BENCH_READY_FILE` 環境変数のパスへ、

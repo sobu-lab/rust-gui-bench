@@ -3,12 +3,15 @@
 ## 結論
 
 - **無難さ・安定性なら Tauri。** 利用者が圧倒的に多く、版も2.xでAPI互換の約束がある。
-  exeは最小。ただし実行時は起動・メモリ・プロセス数とも最重クラス。
+  クロスプラットフォーム勢ではexe最小。ただし実行時は起動・メモリ・プロセス数とも最重クラス。
+- **Windows専用で軽さだけなら Win32（windowsクレート）。** exe 0.11MiB・メモリ最小・起動62.5msで
+  桁違いに軽い。ただしWindows専用で、画面はWin32 APIを直接書くため開発の手間は最大。
 - **軽い単体exeなら egui（glow構成）か Iced。** 単一プロセスで起動もメモリも軽い。
   eguiは利用者も多く情報が見つかりやすい。どちらも0.x系でAPI変更の可能性はある。
-- **Windows起動の速さなら GPUI。** 単一プロセス組で最速・メモリも軽い。
+- **Windows起動の速さなら Win32（62.5ms）、次いで GPUI（83.6ms）。**
+  （Slintの26.3msはタイマー代替信号で同条件でない）
   ただし利用者は少なく、Zedの開発ペースに依存する。
-- **メモリ最小は Slint。** 版も1.xで安定側。ただしライセンスが選択制で、
+- **クロスプラットフォーム勢のメモリ最小は Slint。** 版も1.xで安定側。ただしライセンスが選択制で、
   会社利用は条件確認が先。exeは最大。
 - **Dioxus は Tauri の代替候補。** 画面もRustで書け、Linux起動はTauriより速い。
   Windowsでは重さがTauriとほぼ同じ。
@@ -30,6 +33,7 @@
 | Slint 1.19.1 | 専用DSLで画面を書く。FemtoVG/OpenGL・ソフトウェア描画。組み込みにも強い | GPL-3.0-only OR Royalty-free OR 有償 | ★25,145 / DL約370万。1.xで安定側。**会社利用はライセンス条件の確認が必須** |
 | Dioxus 0.7.10（desktop） | React風の画面をRustで書く。OSのWebViewで描画（Tauriと同じ基盤） | MIT OR Apache-2.0 | ★40,275 / DL約470万。0.x系 |
 | Iced 0.14.0 | Elm方式（状態・メッセージ・更新を分ける）。wgpu描画 | MIT | ★32,391 / DL約411万。0.x系、公式に実験的と明記 |
+| Win32（windows 0.101.0） | Microsoft公式のWindows APIバインディング。OS標準部品で描画。Windows専用（Linux測定なし） | MIT OR Apache-2.0 | ★約13,138 / DL約4億8,938万。基盤クレートのためDLは桁違いで、GUI人気の比較にはならない |
 
 ライセンスは各クレートの表記による（2026-12-27確認）。依存クレート全体のライセンスは別途確認が必要。
 DLはcrates.io累計ダウンロード数。Starは人気の目安で、安定性そのものではない。
@@ -57,12 +61,13 @@ Linux と Windows クラウドで測った全データの比較。
 | Linux | Slint | 12.24 MiB | 308.8ms | 114.3MB | 136.4MB | - | - | **1** |
 | Linux | Dioxus | 3.26 MiB | 382.9ms | 193.6MB | 344.6MB | - | - | 3 |
 | Linux | Iced | 7.38 MiB | 178.5ms | 102.8MB | 125.4MB | - | - | **1** |
-| Windowsクラウド | GPUI | 5.73 MiB | 70.7ms | - | - | 38.1MB | 21.1MB | **1** |
-| Windowsクラウド | Tauri | **2.57 MiB** | 451.7ms | - | - | 287.9MB | 93.1MB | 7 |
-| Windowsクラウド | egui (wgpu) | 6.75 MiB | 161.4ms | - | - | 50.6MB | 274.9MB | **1** |
-| Windowsクラウド | Slint | 8.14 MiB | **21.6ms** | - | - | **23.5MB** | **5.5MB** | **1** |
-| Windowsクラウド | Dioxus | 2.59 MiB | 454.9ms | - | - | 291.7MB | 94.0MB | 7 |
-| Windowsクラウド | Iced | 4.64 MiB | 214.3ms | - | - | 42.1MB | 31.8MB | **1** |
+| Windowsクラウド | GPUI | 5.73 MiB | 83.6ms | - | - | 37.8MB | 20.9MB | **1** |
+| Windowsクラウド | Tauri | 2.57 MiB | 551.2ms | - | - | 287.7MB | 93.5MB | 7 |
+| Windowsクラウド | egui (wgpu) | 6.75 MiB | 195.6ms | - | - | 51.0MB | 275.3MB | **1** |
+| Windowsクラウド | Slint | 8.14 MiB | **26.3ms** | - | - | 23.5MB | 5.5MB | **1** |
+| Windowsクラウド | Dioxus | 2.59 MiB | 540.6ms | - | - | 292.1MB | 93.6MB | 7 |
+| Windowsクラウド | Iced | 4.64 MiB | 253.1ms | - | - | 42.1MB | 31.7MB | **1** |
+| Windowsクラウド | Win32 | **0.11 MiB** | 62.5ms | - | - | **13.9MB** | **1.8MB** | **1** |
 
 太字は環境ごとに各項目で一番よい値（同値はすべて太字）。SlintのWindows起動値はソフトウェア描画のタイマー代替信号で同条件でない。
 メモリは環境で測り方が違うため、LinuxはPSS/RSS、WindowsはWorking Set/Private Bytesに分けている。
@@ -75,14 +80,14 @@ Linux と Windows クラウドで測った全データの比較。
   Tauri は WebKitGTK、GPUI/egui は wgpu、egui glow は OpenGL、Slint は FemtoVG/OpenGL。
 - Windowsクラウド（2026-12-27）: GitHub Actions `windows-latest`（Windows Server 仮想マシン・仮想GPU）。
   Tauri は WebView2、GPUI は Direct3D 経路、egui は wgpu、Slint はソフトウェア描画。
-  実行: https://github.com/sobu-lab/rust-gui-bench/actions/runs/52044791886（6アプリ版）
+  実行: https://github.com/sobu-lab/rust-gui-bench/actions/runs/52057786662（Win32含む7アプリ版）
 
 ## 読み取り
 
 - 起動: Linux は egui glow が最速、次いで Iced、egui wgpu、Slint、Dioxus、GPUI、Tauri。
   Dioxus は Tauri と同じ WebView 基盤だが、起動は Tauri の約4割、exe はほぼ同じ大きさだった。
   Iced は egui wgpu とほぼ同じ起動・メモリで、exe は小さい。
-  Windows では GPUI が egui より前に出た。Tauri と Dioxus は起動約450msで並んで最遅側
+  Windows では Win32（62.5ms）と GPUI（83.6ms）が前に出た（Slint 26.3msはタイマー代替）。Tauri と Dioxus は起動約540〜550msで並んで最遅側
   （Linux では Dioxus が Tauri より速かったが、Windows ではほぼ同じ）。
 - メモリ: Linux は egui 系が最小、Tauri 最大。Windows でも Tauri（WebView2 の6プロセス込み）が突出して大きい。
   ただし Linux の PSS と Windows の Working Set は測り方が違うので、環境間の単純比較はできない。
@@ -99,40 +104,45 @@ Linux と Windows クラウドで測った全データの比較。
 - **Private Bytes（Windows）**: そのプロセスだけが確保したメモリ（物理メモリに載っていない分も含む）。
   eguiのように確保だけ大きくて実際は載っていない場合がある。参考値。
 
-- exe: 両環境とも Tauri が最小。WebView を OS から借りるためで、実行時の部品全体が小さいわけではない。
+- exe: Linuxは Tauri、Windowsは Win32（0.11MiB）が最小で、クロスプラットフォーム勢では Tauri が最小。WebView を OS から借りるためで、実行時の部品全体が小さいわけではない。
   単一プロセスでは egui glow 最小構成（Linux 5.54MiB）が一番小さい。
 - 依存数（Cargo.lock、ルート除く）: Tauri 377 / egui 421 / Slint 542 / GPUI 642。
 
 ## 各フレームワークの特徴（今回の結果から）
 
 ### GPUI
-- 良い点: Windowsで単一プロセス組の起動最速（70.7ms）・メモリも軽い（Working Set 38.1MB）。複雑な画面をGPUで描く設計で、Zedのような大きいアプリの実績がある。ライセンスはApache-2.0で緩い。
+- 良い点: Windowsで単一プロセス組の起動2番手（83.6ms、Win32の次）・メモリも軽い（Working Set 37.8MB）。複雑な画面をGPUで描く設計で、Zedのような大きいアプリの実績がある。ライセンスはApache-2.0で緩い。
 - 悪い点: Linuxでは起動450ms・PSS 145.6MBと重めで、exeも大きめ（Linux 13.22MiB）。依存が642と最多。Zedの開発ペースに依存する。
 
 ### Tauri
-- 良い点: exeが両環境とも最小（約2.6〜3.1MiB）。HTML/CSS/JSの資産と知識がそのまま使える。ライセンスはMIT OR Apache-2.0。
-- 悪い点: 起動は最遅側（Linux 973.7ms / Windows 451.7ms）、メモリ最大（Windows Working Set 287.9MB）、7プロセス。exeが小さいのはWebViewをOSから借りるためで、実行時は重い。
+- 良い点: クロスプラットフォーム勢でexeが最小（約2.6〜3.1MiB）。HTML/CSS/JSの資産と知識がそのまま使える。ライセンスはMIT OR Apache-2.0。
+- 悪い点: 起動は最遅側（Linux 973.7ms / Windows 551.2ms）、メモリ最大級（Windows Working Set 287.7MB）、7プロセス。exeが小さいのはWebViewをOSから借りるためで、実行時は重い。
 
 ### egui
 - 良い点: Linux起動最速級（glow構成114.6ms、最小構成でexe 5.54MiB）。単一プロセス、コードが短く道具系アプリ向き。ライセンスはMIT OR Apache-2.0。
-- 悪い点: WindowsのPrivate Bytesが274.9MBと突出（確保済みメモリ込みと見られる）。即時モードのため、大きい画面の設計は工夫が要る。
+- 悪い点: WindowsのPrivate Bytesが275.3MBと突出（確保済みメモリ込みと見られる）。即時モードのため、大きい画面の設計は工夫が要る。
 
 ### Slint
-- 良い点: メモリが両環境とも最小級（Windows Working Set 23.5MB / Private 5.5MB）。専用DSLで画面を書き、組み込みにも強い。
-- 悪い点: exeが最大（8.14〜12.24MiB）。ライセンスがGPL-3.0-only OR Royalty-free OR 有償の選択制で、会社利用は条件確認が必須。Windows起動値はソフトウェア描画のタイマー代替信号で同条件でない。
+- 良い点: メモリがクロスプラットフォーム勢で最小（Windows Working Set 23.5MB / Private 5.5MB）。専用DSLで画面を書き、組み込みにも強い。
+- 悪い点: exeが最大級（8.14〜12.24MiB）。ライセンスがGPL-3.0-only OR Royalty-free OR 有償の選択制で、会社利用は条件確認が必須。Windows起動値はソフトウェア描画のタイマー代替信号で同条件でない。
 
 ### Dioxus
 - 良い点: exeはTauri並みに小さい（2.59〜3.26MiB）。画面もRustで書け、Web/デスクトップ/モバイル共通。Linux起動382.9msはTauriの約4割。ライセンスはMIT OR Apache-2.0。
-- 悪い点: Windowsでは起動454.9ms・Working Set 291.7MB・7プロセスと、Tauriとほぼ同じ重さ。WebView依存はTauriと同じ。
+- 悪い点: Windowsでは起動540.6ms・Working Set 292.1MB・7プロセスと、Tauriとほぼ同じ重さ。WebView依存はTauriと同じ。
 
 ### Iced
 - 良い点: バランスが良い。exe小さめ（Windows 4.64MiB）、単一プロセス、メモリも中くらい（Working Set 42.1MB）。Elm方式で状態管理が整理しやすい。ライセンスはMIT。
-- 悪い点: 起動は中位（Linux 178.5ms / Windows 214.3ms）で最速ではない。公式に実験的と明記され、API変更の可能性がある。
+- 悪い点: 起動は中位（Linux 178.5ms / Windows 253.1ms）で最速ではない。公式に実験的と明記され、API変更の可能性がある。
+
+### Win32（windowsクレート）
+- 良い点: exe 0.11MiB・Working Set 13.9MB・Private 1.8MBと全項目で桁違いに軽い。起動62.5msもタイマー代替のSlintを除けば最速。Microsoft公式、ライセンスはMIT OR Apache-2.0。
+- 悪い点: Windows専用（Linux測定なし）。画面はWin32 APIを直接書くため、複雑な画面ほど開発・保守の手間が大きい。DL約4億8,938万は基盤クレートとしての数字で、GUI人気の比較にはならない。
 
 ### まとめ
+- Windows専用で軽さ最優先: Win32。ただし開発の手間と引き換え。
 - 軽さ重視の単体exe: egui（glow）かIced。Windows起動まで見るならGPUIも候補。
 - Webの知識・資産を活かす: TauriかDioxus。ただし実行時の重さは覚悟する。
-- メモリ最小: Slint。ただしライセンス確認が先。
+- メモリ最小: Windows専用ならWin32、クロスプラットフォームならSlint（ライセンス確認が先）。
 - どれも実機・実GPU・日本語入力は未検証。採用前に実機確認が必要。
 
 ## 人気・利用度・安定性の目安（2026-12-27確認）
@@ -150,8 +160,11 @@ GitHubのStarは「知られている・使われている」の目安にはな�
 | Iced | 32,391 | 約411万 | 約127万 | 0.14.0 | 2026-12-27 |
 | Slint | 25,145 | 約370万 | 約193万 | 1.19.1 | 2026-12-27 |
 | GPUI | （Zed本体が97,676） | 約119万 | 約88万 | 0.3.0 | 2026-12-26 |
+| Win32（windows） | 約13,138 | 約4億8,938万 | - | 0.101.0 | - |
 
 読み取り:
+
+- Win32（windowsクレート）は基盤クレートのためDLが桁違いで、GUIライブラリの人気比較にはならない。
 
 - 利用度で突出しているのはTauriとegui。ダウンロード数は他を大きく引き離し、
   困ったときに情報が見つかりやすい。
@@ -160,15 +173,15 @@ GitHubのStarは「知られている・使われている」の目安にはな�
 - egui・Dioxus・Iced・GPUIは0.x系で、版が上がるとAPIが変わることがある。
   eguiは利用者が多い分、変更の情報も出回りやすい。
 - GPUIのStarはZedエディタ本体のもので、GPUI単体の人気ではない。
-  GPUI自体のダウンロード数は6者で最も少ない。
-- 6者とも最終更新が直近で、開発が止まっているものはない。
+  GPUI自体のダウンロード数はクロスプラットフォーム6者で最も少ない。
+- クロスプラットフォーム6者とも最終更新が直近で、開発が止まっているものはない。
 
 ## 留保
 
 - どちらも実機・実GPUではない。実機 Windows の絶対値、入力遅延、スクロール性能、日本語入力は未検証。
-- Slint の Windows 起動 21.2ms はソフトウェア描画で ready 信号がタイマー代替のため、
+- Slint の Windows 起動 26.3ms はソフトウェア描画で ready 信号がタイマー代替のため、
   他アプリと同条件の「描画完了まで」とは限らない。
-- egui の Windows Private Bytes 275.2MB は確保済みメモリ込みと見られ、実RAM使用量そのままではない。
+- egui の Windows Private Bytes 275.3MB は確保済みメモリ込みと見られ、実RAM使用量そのままではない。
 - Windows の生データは workflow の Annotations サマリーによる中央値のみ。
   個別測定のばらつき（artifact 内 results-windows.json）は未取得。
 - ready 信号の位置はアプリごとに少し違う（GPUI: 初回 render、Tauri: DOM構築+描画後、
